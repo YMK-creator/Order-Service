@@ -1,0 +1,18 @@
+package com.example.demo.dto.item;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
+import lombok.Data;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+public class ItemCreateDto {
+    @NotBlank
+    public String name;
+
+    @NotNull
+    public BigDecimal price;
+}

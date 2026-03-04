@@ -1,0 +1,22 @@
+package com.example.demo.dto.order;
+
+import com.example.demo.annotation.OrderEnum;
+import com.example.demo.model.OrderStatus;
+import jakarta.validation.constraints.Positive;
+import lombok.Builder;
+import lombok.Data;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+public class OrderRequestDto {
+
+    @OrderEnum(targetClassType = OrderStatus.class,
+            message = "Validation type must be : NEW, PROCESSING, SHIPPED, DELIVERED, CANCELLED")
+
+    private OrderStatus status;
+
+    @Positive
+    private BigDecimal totalPrice;
+}
