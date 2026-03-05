@@ -14,7 +14,6 @@ public class OrderRequestDto {
 
     @OrderEnum(targetClassType = OrderStatus.class,
             message = "Validation type must be : NEW, PROCESSING, SHIPPED, DELIVERED, CANCELLED")
-
     private OrderStatus status;
 
     @Positive

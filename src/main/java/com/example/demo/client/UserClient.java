@@ -11,6 +11,6 @@ public interface UserClient {
     @GetMapping("/users/{email}")
     UserDto getUserByEmail(@PathVariable String email);
 
-    @GetMapping("/users/id/{id}")
+    @GetMapping("/users/{id}")
     UserDto getUserById(@PathVariable Long id);
 }
