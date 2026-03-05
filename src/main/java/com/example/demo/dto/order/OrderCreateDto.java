@@ -1,13 +1,15 @@
-package com.example.demo.dto;
+package com.example.demo.dto.order;
 
 import com.example.demo.annotation.OrderEnum;
 import com.example.demo.model.OrderStatus;
 import jakarta.validation.constraints.Positive;
+import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
 
 @Data
+@Builder
 public class OrderCreateDto {
 
     @OrderEnum(targetClassType = OrderStatus.class,
