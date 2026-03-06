@@ -1,58 +1,70 @@
 databaseChangeLog:
   - changeSet:
-      id: 002-create-order-items.yaml
+      id: 002-create-order-items
       author: Mori
       changes:
+
         - createTable:
             tableName: order_items
             columns:
+
               - column:
                   name: id
                   type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
+
               - column:
                   name: order_id
                   type: bigint
                   constraints:
                     nullable: false
+
               - column:
                   name: item_id
                   type: bigint
                   constraints:
                     nullable: false
+
               - column:
                   name: quantity
                   type: int
                   constraints:
                     nullable: false
+
               - column:
                   name: created_at
                   type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
                   constraints:
                     nullable: false
+
               - column:
                   name: updated_at
                   type: timestamp
+
 
         - addForeignKeyConstraint:
             baseTableName: order_items
             baseColumnNames: order_id
             referencedTableName: orders
             referencedColumnNames: id
-            constraintName: "fk_order_items_orders"
+            constraintName: fk_order_items_orders
+
         - addForeignKeyConstraint:
             baseTableName: order_items
             baseColumnNames: item_id
             referencedTableName: items
             referencedColumnNames: id
-            constraintName: "fk_order_items_items"
+            constraintName: fk_order_items_items
+
 
         - addUniqueConstraint:
             tableName: order_items
             columnNames: order_id, item_id
             constraintName: uk_order_item_unique
+
 
         - createIndex:
             tableName: order_items

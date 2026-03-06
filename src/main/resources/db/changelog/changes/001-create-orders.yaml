@@ -3,6 +3,7 @@ databaseChangeLog:
       id: 001-create-orders
       author: Mori
       changes:
+
         - createTable:
             tableName: orders
             columns:
@@ -12,42 +13,52 @@ databaseChangeLog:
                   autoIncrement: true
                   constraints:
                     primaryKey: true
+
               - column:
                   name: user_id
                   type: bigint
                   constraints:
                     nullable: false
+
               - column:
                   name: status
-                  type: varchar (255)
+                  type: varchar(255)
                   constraints:
                     nullable: false
+
               - column:
                   name: total_price
                   type: DECIMAL(19,2)
+
               - column:
                   name: deleted
                   type: boolean
                   defaultValueBoolean: false
                   constraints:
                     nullable: false
+
               - column:
                   name: created_at
                   type: timestamp
                   constraints:
                     nullable: false
+
               - column:
                   name: updated_at
                   type: timestamp
 
-        - addCheckConstraint:
-            tableName: orders
-            constraintName: "chk_status_value"
-            constraintBody: "status IN ('NEW', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED')"
-        - addCheckConstraint:
-            tableName: orders
-            constraintName: "chk_negative_number_price"
-            constraintBody: "total_price >= 0"
+
+        - sql:
+            sql: |
+              ALTER TABLE orders
+              ADD CONSTRAINT chk_orders_status
+              CHECK (status IN ('NEW','PAID','CANCELLED'));
+
+        - sql:
+            sql: |
+              ALTER TABLE orders
+              ADD CONSTRAINT chk_negative_number_price
+              CHECK (total_price >= 0);
 
         - createIndex:
             tableName: orders
@@ -55,12 +66,14 @@ databaseChangeLog:
             columns:
               - column:
                   name: total_price
+
         - createIndex:
             tableName: orders
             indexName: idx_orders_user_id
             columns:
               - column:
                   name: user_id
+
         - createIndex:
             tableName: orders
             indexName: idx_orders_status

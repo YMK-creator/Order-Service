@@ -35,10 +35,10 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Page<Order> getOrders(
+    public Page<OrderResponseDto> getOrders(
             LocalDateTime from,
             LocalDateTime to,
-            List<OrderStatus> statuses,
+            OrderStatus status,
             Pageable pageable
     ) {
 
@@ -48,7 +48,13 @@ public class OrderServiceImpl implements OrderService {
                 OrderSpecification.hasStatuses(statuses)
         );
 
-        return orderRepository.findAll(spec, pageable);
+        Page<Order> orders = orderRepository.findAll(spec, pageable);
+
+        return orders.map(order -> {
+            OrderResponseDto dto = orderMapper.toDto(order);
+            dto.setUser(getUser(order.getUserId()));
+            return dto;
+        });
     }
 
     @Override
