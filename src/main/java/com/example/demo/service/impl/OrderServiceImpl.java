@@ -5,6 +5,7 @@ import com.example.demo.dto.UserDto;
 import com.example.demo.dto.order.OrderCreateDto;
 import com.example.demo.dto.order.OrderRequestDto;
 import com.example.demo.dto.order.OrderResponseDto;
+import com.example.demo.exception.NotFoundException;
 import com.example.demo.model.Order;
 import com.example.demo.model.OrderStatus;
 import com.example.demo.repository.OrderRepository;
@@ -19,7 +20,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -45,7 +45,7 @@ public class OrderServiceImpl implements OrderService {
         Specification<Order> spec = Specification.allOf(
                 OrderSpecification.notDeleted(),
                 OrderSpecification.createdBetween(from, to),
-                OrderSpecification.hasStatuses(statuses)
+                OrderSpecification.hasStatuses(status)
         );
 
         Page<Order> orders = orderRepository.findAll(spec, pageable);
@@ -59,7 +59,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public OrderResponseDto getOrderById(Long id) {
-        Order order = orderRepository.findById(id).orElse(null);
+        Order order = orderRepository.findById(id).orElseThrow(() -> new NotFoundException("Order not found"));
 
         OrderResponseDto orderResponseDto = orderMapper.toDto(order);
 
@@ -82,7 +82,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponseDto updateOrder(Long id, OrderRequestDto orderRequestDto) {
-        Order order = orderRepository.findById(id).orElse(null);
+        Order order = orderRepository.findById(id).orElseThrow(()->new NotFoundException("Order not found"));
 
         if (orderRequestDto.getStatus() != null) order.setStatus(orderRequestDto.getStatus());
         if (orderRequestDto.getTotalPrice() != null) order.setTotalPrice(orderRequestDto.getTotalPrice());

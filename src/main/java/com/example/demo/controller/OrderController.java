@@ -12,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
@@ -41,7 +40,11 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponseDto> createOrder(@RequestBody OrderCreateDto orderCreateDto) {
+    public ResponseEntity<OrderResponseDto> createOrder(
+            @RequestBody OrderCreateDto orderCreateDto
+    ) {
+        System.out.println("DTO USER ID = " + orderCreateDto.getUserId());
+
         return ResponseEntity.ok(orderService.createOrder(orderCreateDto));
     }
 
