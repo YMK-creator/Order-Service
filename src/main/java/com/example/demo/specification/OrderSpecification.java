@@ -21,13 +21,13 @@ public class OrderSpecification {
     }
 
     public static Specification<Order> hasStatuses(
-            List<OrderStatus> statuses
+            OrderStatus status
     ) {
         return (root, query, cb) -> {
-            if (statuses == null || statuses.isEmpty()) {
+            if (status == null) {
                 return cb.conjunction();
             }
-            return root.get("status").in(statuses);
+            return root.get("status").in(status);
         };
     }
 

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
 @EnableJpaRepositories
-@EnableFeignClients
+@EnableFeignClients(basePackages = "com.example.demo.client")
 public class OrderServApplication {
 
 	public static void main(String[] args) {
