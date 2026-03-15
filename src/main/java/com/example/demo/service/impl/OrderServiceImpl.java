@@ -1,7 +1,5 @@
 package com.example.demo.service.impl;
 
-import com.example.demo.client.UserClient;
-import com.example.demo.dto.UserDto;
 import com.example.demo.dto.order.OrderCreateDto;
 import com.example.demo.dto.order.OrderRequestDto;
 import com.example.demo.dto.order.OrderResponseDto;
@@ -12,7 +10,6 @@ import com.example.demo.repository.OrderRepository;
 import com.example.demo.service.OrderService;
 import com.example.demo.specification.OrderSpecification;
 import com.example.demo.utils.OrderMapper;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,13 +22,13 @@ import java.time.LocalDateTime;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
-    private final UserClient userClient;
     private final OrderMapper orderMapper;
+    private final UserIntegrationServiceImpl userIntegrationService;
 
-    public OrderServiceImpl(OrderRepository orderRepository, UserClient userClient, OrderMapper orderMapper) {
+    public OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper, UserIntegrationServiceImpl userIntegrationService) {
         this.orderRepository = orderRepository;
-        this.userClient = userClient;
         this.orderMapper = orderMapper;
+        this.userIntegrationService = userIntegrationService;
     }
 
     @Override
@@ -52,7 +49,7 @@ public class OrderServiceImpl implements OrderService {
 
         return orders.map(order -> {
             OrderResponseDto dto = orderMapper.toDto(order);
-            dto.setUser(getUser(order.getUserId()));
+            dto.setUser(userIntegrationService.getUser(order.getUserId()));
             return dto;
         });
     }
@@ -63,9 +60,9 @@ public class OrderServiceImpl implements OrderService {
 
         OrderResponseDto orderResponseDto = orderMapper.toDto(order);
 
-        orderResponseDto.setUser(getUser(order.getUserId()));
+        orderResponseDto.setUser(userIntegrationService.getUser(order.getUserId()));
 
-        return  orderResponseDto;
+        return orderResponseDto;
     }
 
     @Override
@@ -74,15 +71,15 @@ public class OrderServiceImpl implements OrderService {
         order = orderRepository.save(order);
 
         OrderResponseDto orderResponseDto = orderMapper.toDto(order);
-        orderResponseDto.setUser(getUser(order.getUserId()));
+        orderResponseDto.setUser(userIntegrationService.getUser(order.getUserId()));
 
-        return  orderResponseDto;
+        return orderResponseDto;
     }
 
     @Override
     @Transactional
     public OrderResponseDto updateOrder(Long id, OrderRequestDto orderRequestDto) {
-        Order order = orderRepository.findById(id).orElseThrow(()->new NotFoundException("Order not found"));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new NotFoundException("Order not found"));
 
         if (orderRequestDto.getStatus() != null) order.setStatus(orderRequestDto.getStatus());
         if (orderRequestDto.getTotalPrice() != null) order.setTotalPrice(orderRequestDto.getTotalPrice());
@@ -90,7 +87,7 @@ public class OrderServiceImpl implements OrderService {
         order = orderRepository.save(order);
 
         OrderResponseDto orderResponseDto = orderMapper.toDto(order);
-        orderResponseDto.setUser(getUser(order.getUserId()));
+        orderResponseDto.setUser(userIntegrationService.getUser(order.getUserId()));
 
         return orderResponseDto;
     }
@@ -99,18 +96,6 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void deleteOrder(Long id) {
         orderRepository.deleteById(id);
-    }
-
-    @CircuitBreaker(name = "userService", fallbackMethod = "fallbackUser")
-    public UserDto getUser(Long userId) {
-        return userClient.getUserById(userId);
-    }
-
-    public UserDto fallbackUser(Long userId, Throwable ex) {
-        return UserDto.builder()
-                .id(userId)
-                .email("unknown")
-                .build();
     }
 
 }
