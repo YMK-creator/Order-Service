@@ -43,8 +43,6 @@ public class OrderController {
     public ResponseEntity<OrderResponseDto> createOrder(
             @RequestBody OrderCreateDto orderCreateDto
     ) {
-        System.out.println("DTO USER ID = " + orderCreateDto.getUserId());
-
         return ResponseEntity.ok(orderService.createOrder(orderCreateDto));
     }
 
